@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f5132">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Theory KE">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Kenya Driving Theory Practice</title>
+<meta name="claude:search" content="A phone-friendly practice app with 300 multiple-choice questions for the Kenyan driving theory test. Learners practise by topic, review mistakes and take timed mock exams with an 80% pass mark. Each answer shows an explanation and a handbook source. Also known as a driving theory quiz or learner driver test prep.">
+<style>
+:root{--bg:#f6f7f5;--card:#fff;--ink:#1c2420;--muted:#5d6b64;--line:#dfe5e1;--brand:#0f5132;--brand2:#198754;--ok:#157347;--okbg:#e3f4ea;--bad:#b02a37;--badbg:#fbe7e9;--warn:#9a6700}
+@media (prefers-color-scheme:dark){:root{--bg:#101513;--card:#18201c;--ink:#e8eeea;--muted:#9fb0a7;--line:#2a352f;--brand:#3fb67a;--brand2:#3fb67a;--ok:#5fd393;--okbg:#173527;--bad:#ff8a93;--badbg:#3a1d21;--warn:#f0c24b}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
+header h1{font-size:18px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.back{border:0;background:none;color:var(--brand);font-size:17px;padding:4px 0;cursor:pointer}
+main{max-width:640px;margin:0 auto;padding:16px 16px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.btn{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:14px 16px;font-size:17px;margin-bottom:10px;cursor:pointer}
+.btn small{display:block;color:var(--muted);font-size:14px;margin-top:2px}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary small{color:#d7efe2}
+.row{display:flex;gap:10px}.row .btn{flex:1;text-align:center}
+.muted{color:var(--muted);font-size:14px}
+.bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--brand2)}
+.q{font-size:19px;font-weight:600;margin:6px 0 14px}
+.tag{display:inline-block;font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 8px;margin-right:6px}
+.opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:14px;font-size:17px;margin-bottom:10px;cursor:pointer}
+.opt b{flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:14px}
+.opt.sel{border-color:var(--brand2)}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}
+.fb{border-radius:14px;padding:14px;margin:6px 0 14px}
+.fb.ok{background:var(--okbg)}.fb.bad{background:var(--badbg)}
+.fb strong{display:block;margin-bottom:4px}
+.src{font-size:13px;color:var(--muted);margin-top:8px}
+.sign{display:flex;justify-content:center;margin:4px 0 12px}
+.sign svg{width:120px;height:120px}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--muted);margin-bottom:4px}
+.timer{font-variant-numeric:tabular-nums;font-weight:600;color:var(--ink)}
+.timer.low{color:var(--bad)}
+.big{font-size:44px;font-weight:700;margin:4px 0}
+.pass{color:var(--ok)}.fail{color:var(--bad)}
+.list{margin:0;padding:0;list-style:none}
+.list li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.list li:last-child{border-bottom:0}
+.nav{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.nav button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:13px}
+.nav button.done{background:var(--okbg);border-color:var(--ok)}
+.nav button.cur{outline:2px solid var(--brand2)}
+.nav button.r-ok{background:var(--okbg);border-color:var(--ok)}
+.nav button.r-bad{background:var(--badbg);border-color:var(--bad)}
+.dlg{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:20px}
+.dlg-box{background:var(--card);border-radius:18px;padding:18px;max-width:420px;width:100%}
+.dlg-box p{margin:0 0 14px}
+.foot{font-size:12px;color:var(--muted);text-align:center;margin-top:24px}
+</style>
+</head>
+<body>
+<header><button class="back" id="back" hidden>&#8249; Back</button><h1 id="title">Kenya Driving Theory</h1></header>
+<main id="view"></main>
+<script src="questions.js"></script>
+<script>
+(function(){
+"use strict";
+var QB = window.QBANK, QS = QB.questions, DOM = QB.domains;
+var byId = {}; QS.forEach(function(q){ byId[q.id] = q; });
+var domName = {}; DOM.forEach(function(d){ domName[d.code] = d.name; });
+var LEVEL = QB.levels;
+var KEY = "ke-theory-v1";
+
+/* ---------- storage (fails silently) ---------- */
+function load(){ try{ return JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){ return {}; } }
+var S = load(); S.p = S.p || {}; S.exams = S.exams || [];
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function rec(id, correct){
+  var p = S.p[id] || {b:0, n:0, c:0, t:0};
+  p.n++; if(correct){ p.c++; p.b = Math.min(4, p.b + 1); } else { p.b = 0; }
+  p.t = Date.now(); p.last = correct ? 1 : 0; S.p[id] = p; save();
+}
+function mastered(id){ var p = S.p[id]; return p && p.b >= 3; }
+
+/* ---------- helpers ---------- */
+var $v = document.getElementById("view"), $t = document.getElementById("title"), $b = document.getElementById("back");
+function h(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
+function shuffle(a){ a = a.slice(); for(var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function screen(title, backTo, html){ $t.textContent = title; $b.hidden = !backTo; $b.onclick = backTo || null; $v.innerHTML = html; window.scrollTo(0, 0); }
+function L(i){ return "ABCD"[i]; }
+/* in-page dialog (alert/confirm are blocked in some viewers) */
+function ask(msg, okLabel, onOk, cancelLabel){
+  var d = document.createElement("div");
+  d.className = "dlg";
+  d.innerHTML = '<div class="dlg-box"><p>' + h(msg) + '</p><div class="row">' +
+    (cancelLabel === null ? '' : '<button class="btn" data-x="0">' + h(cancelLabel || "Cancel") + '</button>') +
+    '<button class="btn primary" data-x="1">' + h(okLabel) + '</button></div></div>';
+  document.body.appendChild(d);
+  d.onclick = function(e){ var x = e.target.getAttribute && e.target.getAttribute("data-x"); if(x === null || x === undefined) return; d.remove(); if(x === "1" && onOk) onOk(); };
+}
+function note(msg){ ask(msg, "OK", null, null); }
+function pct(a, b){ return b ? Math.round(100 * a / b) : 0; }
+
+/* ---------- sign drawings (generic shapes) ---------- */
+var SIGNS = {
+  stop:'<svg viewBox="0 0 100 100"><polygon points="30,4 70,4 96,30 96,70 70,96 30,96 4,70 4,30" fill="#c8102e" stroke="#fff" stroke-width="3"/><text x="50" y="60" font-size="26" font-weight="700" fill="#fff" text-anchor="middle" font-family="Arial">STOP</text></svg>',
+  giveway:'<svg viewBox="0 0 100 100"><polygon points="4,8 96,8 50,92" fill="#c8102e"/><polygon points="20,17 80,17 50,72" fill="#fff"/></svg>',
+  prohibition:'<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#c8102e"/><circle cx="50" cy="50" r="35" fill="#fff"/></svg>',
+  mandatory:'<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#0b5cad"/><path d="M50 22 L72 46 H58 V78 H42 V46 H28 Z" fill="#fff"/></svg>',
+  warning:'<svg viewBox="0 0 100 100"><polygon points="50,6 96,90 4,90" fill="#c8102e"/><polygon points="50,24 81,80 19,80" fill="#fff"/><rect x="46" y="40" width="8" height="24" rx="2" fill="#111"/><circle cx="50" cy="71" r="4.5" fill="#111"/></svg>',
+  noentry:'<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#c8102e"/><rect x="18" y="42" width="64" height="16" fill="#fff"/></svg>',
+  railway:'<svg viewBox="0 0 100 100"><g transform="rotate(45 50 50)"><rect x="8" y="41" width="84" height="18" fill="#fff" stroke="#c8102e" stroke-width="4"/></g><g transform="rotate(-45 50 50)"><rect x="8" y="41" width="84" height="18" fill="#fff" stroke="#c8102e" stroke-width="4"/></g></svg>'
+};
+
+/* ---------- home ---------- */
+function home(){
+  var seen = 0, mast = 0; QS.forEach(function(q){ if(S.p[q.id]) seen++; if(mastered(q.id)) mast++; });
+  var wrong = QS.filter(function(q){ var p = S.p[q.id]; return p && p.b === 0; }).length;
+  var last = S.exams[S.exams.length - 1];
+  screen("Kenya Driving Theory", null,
+    '<div class="card"><div class="muted">Your progress</div>' +
+    '<div style="display:flex;justify-content:space-between;margin-top:6px"><span>Mastered</span><b>' + mast + ' / ' + QS.length + '</b></div>' +
+    '<div class="bar"><i style="width:' + pct(mast, QS.length) + '%"></i></div>' +
+    '<div class="muted" style="margin-top:8px">Seen ' + seen + ' of ' + QS.length + ' questions' +
+    (last ? ' · Last mock exam ' + last.score + '/' + last.n + (last.pass ? ' (pass)' : ' (fail)') : '') + '</div></div>' +
+    '<button class="btn primary" id="go-practice">Practise all topics<small>Unseen and weak questions come first</small></button>' +
+    '<button class="btn" id="go-topics">Practise by topic<small>' + DOM.length + ' topics from the Learner Driver Handbook</small></button>' +
+    '<button class="btn" id="go-mistakes">Review mistakes<small>' + wrong + ' question' + (wrong === 1 ? '' : 's') + ' to review</small></button>' +
+    '<button class="btn" id="go-mock">Mock exam<small>Timed, with an 80% pass mark</small></button>' +
+    '<button class="btn" id="go-progress">Progress by topic</button>' +
+    '<button class="btn" id="go-about">About this app</button>' +
+    '<div class="foot">Independent practice app. Not made by or affiliated with NTSA.</div>');
+  document.getElementById("go-practice").onclick = function(){ practice(QS.map(function(q){ return q.id; }), "Practice", home); };
+  document.getElementById("go-topics").onclick = topics;
+  document.getElementById("go-mistakes").onclick = function(){
+    var ids = QS.filter(function(q){ var p = S.p[q.id]; return p && p.b === 0; }).map(function(q){ return q.id; });
+    if(!ids.length){ note("No mistakes to review. Well done!"); return; }
+    practice(ids, "Review mistakes", home, true);
+  };
+  document.getElementById("go-mock").onclick = mockMenu;
+  document.getElementById("go-progress").onclick = progress;
+  document.getElementById("go-about").onclick = about;
+}
+
+/* ---------- topics ---------- */
+function topics(){
+  var html = DOM.map(function(d){
+    var ids = QS.filter(function(q){ return q.d === d.code; });
+    var m = ids.filter(function(q){ return mastered(q.id); }).length;
+    return '<button class="btn" data-d="' + d.code + '">' + h(d.name) + '<small>' + m + ' / ' + ids.length + ' mastered</small><div class="bar"><i style="width:' + pct(m, ids.length) + '%"></i></div></button>';
+  }).join("");
+  screen("Topics", home, html);
+  Array.prototype.forEach.call($v.querySelectorAll("[data-d]"), function(b){
+    b.onclick = function(){ var d = b.getAttribute("data-d"); practice(QS.filter(function(q){ return q.d === d; }).map(function(q){ return q.id; }), domName[d], topics); };
+  });
+}
+
+/* ---------- practice (with simple spaced repetition) ---------- */
+function order(ids){
+  // unseen and low boxes first, then older ones; random within a group
+  return shuffle(ids).sort(function(a, b){
+    var pa = S.p[a], pb = S.p[b];
+    var ka = pa ? pa.b * 10 + 1 : 0, kb = pb ? pb.b * 10 + 1 : 0;
+    if(ka !== kb) return ka - kb;
+    return (pa ? pa.t : 0) - (pb ? pb.t : 0);
+  });
+}
+function practice(ids, title, backTo, fixed){
+  var queue = fixed ? shuffle(ids) : order(ids), i = 0, right = 0, done = 0;
+  function show(){
+    if(i >= queue.length){ finish(); return; }
+    var q = byId[queue[i]], perm = shuffle([0, 1, 2, 3]);
+    screen(title, backTo,
+      '<div class="top"><span>Question ' + (i + 1) + ' of ' + queue.length + '</span><span>' + right + ' correct</span></div>' +
+      '<div class="bar"><i style="width:' + pct(i, queue.length) + '%"></i></div>' +
+      '<div class="card" style="margin-top:12px"><span class="tag">' + h(domName[q.d]) + '</span><span class="tag">' + h(LEVEL[q.l]) + '</span>' +
+      (q.img && SIGNS[q.img] ? '<div class="sign">' + SIGNS[q.img] + '</div>' : '') +
+      '<div class="q">' + h(q.q) + '</div>' +
+      perm.map(function(k, n){ return '<button class="opt" data-k="' + k + '"><b>' + L(n) + '</b><span>' + h(q.o[k]) + '</span></button>'; }).join("") +
+      '<div id="fb"></div></div>');
+    var answered = false;
+    Array.prototype.forEach.call($v.querySelectorAll(".opt"), function(b){
+      b.onclick = function(){
+        if(answered) return; answered = true;
+        var k = +b.getAttribute("data-k"), ok = k === q.a;
+        rec(q.id, ok); done++; if(ok) right++;
+        Array.prototype.forEach.call($v.querySelectorAll(".opt"), function(x){
+          var xk = +x.getAttribute("data-k");
+          if(xk === q.a) x.classList.add("ok"); else if(x === b) x.classList.add("bad");
+        });
+        document.getElementById("fb").innerHTML =
+          '<div class="fb ' + (ok ? 'ok' : 'bad') + '"><strong>' + (ok ? 'Correct.' : 'Not quite. The answer is: ' + h(q.o[q.a])) + '</strong>' + h(q.e) +
+          '<div class="src">Source: ' + h(q.s) + '</div></div>' +
+          '<div class="row"><button class="btn" id="stop">Stop</button><button class="btn primary" id="next">Next</button></div>';
+        document.getElementById("next").onclick = function(){ i++; show(); };
+        document.getElementById("stop").onclick = finish;
+        document.getElementById("next").scrollIntoView({behavior:"smooth", block:"nearest"});
+      };
+    });
+  }
+  function finish(){
+    screen(title, backTo,
+      '<div class="card" style="text-align:center"><div class="muted">Session finished</div><div class="big">' + right + ' / ' + done + '</div>' +
+      '<div class="muted">' + pct(right, done) + '% correct</div></div>' +
+      '<button class="btn primary" id="again">Continue practising</button><button class="btn" id="home">Home</button>');
+    document.getElementById("again").onclick = function(){ practice(ids, title, backTo, fixed); };
+    document.getElementById("home").onclick = home;
+  }
+  show();
+}
+
+/* ---------- mock exam ---------- */
+function mockMenu(){
+  screen("Mock exam", home,
+    '<div class="card muted">The official format is not published by NTSA and differs by test centre. Choose the format your driving school expects. Both use an 80% pass mark.</div>' +
+    '<button class="btn primary" id="m20">Short exam<small>20 questions · 30 minutes · pass with 16 correct</small></button>' +
+    '<button class="btn" id="m50">Long exam<small>50 questions · 60 minutes · pass with 40 correct</small></button>' +
+    (S.exams.length ? '<div class="card"><div class="muted">Recent results</div><ul class="list">' + S.exams.slice(-5).reverse().map(function(e){
+      return '<li><span>' + new Date(e.t).toLocaleDateString("en-GB") + ' · ' + e.n + ' questions</span><b class="' + (e.pass ? 'pass' : 'fail') + '">' + e.score + '/' + e.n + '</b></li>'; }).join("") + '</ul></div>' : ''));
+  document.getElementById("m20").onclick = function(){ exam(20, 30); };
+  document.getElementById("m50").onclick = function(){ exam(50, 60); };
+}
+function pick(n){
+  // spread questions over topics in proportion to the blueprint (largest remainder)
+  var total = DOM.reduce(function(s, d){ return s + d.target; }, 0);
+  var alloc = DOM.map(function(d){ var x = n * d.target / total; return {d:d.code, k:Math.floor(x), r:x - Math.floor(x)}; });
+  var left = n - alloc.reduce(function(s, a){ return s + a.k; }, 0);
+  shuffle(alloc).sort(function(a, b){ return b.r - a.r; }).slice(0, left).forEach(function(a){ a.k++; });
+  var ids = [];
+  alloc.forEach(function(a){ ids = ids.concat(shuffle(QS.filter(function(q){ return q.d === a.d; })).slice(0, a.k).map(function(q){ return q.id; })); });
+  return shuffle(ids);
+}
+function exam(n, minutes){
+  var ids = pick(n), perms = ids.map(function(){ return shuffle([0, 1, 2, 3]); });
+  var ans = ids.map(function(){ return -1; }), cur = 0, end = Date.now() + minutes * 60000, timer = null, over = false;
+  function left(){ return Math.max(0, end - Date.now()); }
+  function fmt(ms){ var s = Math.ceil(ms / 1000), m = Math.floor(s / 60); s = s % 60; return m + ":" + (s < 10 ? "0" : "") + s; }
+  function tick(){ var el = document.getElementById("tm"); var l = left(); if(el){ el.textContent = fmt(l); el.className = "timer" + (l < 120000 ? " low" : ""); } if(l <= 0) submit(true); }
+  function show(){
+    var q = byId[ids[cur]], perm = perms[cur];
+    screen("Mock exam", quit,
+      '<div class="top"><span>Question ' + (cur + 1) + ' of ' + n + '</span><span id="tm" class="timer">' + fmt(left()) + '</span></div>' +
+      '<div class="card">' + (q.img && SIGNS[q.img] ? '<div class="sign">' + SIGNS[q.img] + '</div>' : '') +
+      '<div class="q">' + h(q.q) + '</div>' +
+      perm.map(function(k, i){ return '<button class="opt' + (ans[cur] === k ? ' sel' : '') + '" data-k="' + k + '"><b>' + L(i) + '</b><span>' + h(q.o[k]) + '</span></button>'; }).join("") +
+      '<div class="row"><button class="btn" id="prev"' + (cur ? '' : ' disabled') + '>Previous</button><button class="btn primary" id="nxt">' + (cur < n - 1 ? 'Next' : 'Finish') + '</button></div></div>' +
+      '<div class="nav">' + ids.map(function(_, i){ return '<button data-i="' + i + '" class="' + (ans[i] >= 0 ? 'done' : '') + (i === cur ? ' cur' : '') + '">' + (i + 1) + '</button>'; }).join("") + '</div>' +
+      '<button class="btn" id="sub">Submit exam</button>');
+    Array.prototype.forEach.call($v.querySelectorAll(".opt"), function(b){
+      b.onclick = function(){ ans[cur] = +b.getAttribute("data-k"); show(); };
+    });
+    Array.prototype.forEach.call($v.querySelectorAll(".nav button"), function(b){ b.onclick = function(){ cur = +b.getAttribute("data-i"); show(); }; });
+    document.getElementById("prev").onclick = function(){ if(cur){ cur--; show(); } };
+    document.getElementById("nxt").onclick = function(){ if(cur < n - 1){ cur++; show(); } else submit(false); };
+    document.getElementById("sub").onclick = function(){ submit(false); };
+  }
+  function quit(){ ask("Leave the exam? Your answers will be lost.", "Leave", function(){ clearInterval(timer); over = true; mockMenu(); }); }
+  function submit(auto){
+    if(over) return;
+    var open = ans.filter(function(a){ return a < 0; }).length;
+    if(!auto && open){ ask(open + " question" + (open === 1 ? " is" : "s are") + " unanswered. Submit anyway?", "Submit", function(){ grade(false); }); return; }
+    grade(auto);
+  }
+  function grade(auto){
+    if(over) return;
+    over = true; clearInterval(timer);
+    var score = 0;
+    ids.forEach(function(id, i){ var ok = ans[i] === byId[id].a; if(ok) score++; rec(id, ok); });
+    var need = Math.ceil(n * 0.8), pass = score >= need;
+    S.exams.push({t:Date.now(), n:n, score:score, pass:pass}); if(S.exams.length > 50) S.exams.shift(); save();
+    results(ids, perms, ans, score, need, pass, auto);
+  }
+  timer = setInterval(tick, 1000);
+  show();
+}
+function results(ids, perms, ans, score, need, pass, auto){
+  var n = ids.length;
+  var perDom = {}; ids.forEach(function(id, i){ var d = byId[id].d; perDom[d] = perDom[d] || [0, 0]; perDom[d][1]++; if(ans[i] === byId[id].a) perDom[d][0]++; });
+  function render(sel){
+    var html = '<div class="card" style="text-align:center">' + (auto ? '<div class="muted">Time is up.</div>' : '') +
+      '<div class="big ' + (pass ? 'pass' : 'fail') + '">' + score + ' / ' + n + '</div>' +
+      '<div><b>' + (pass ? 'Pass' : 'Not yet a pass') + '</b> · you needed ' + need + '</div></div>' +
+      '<div class="card"><div class="muted">By topic</div><ul class="list">' + Object.keys(perDom).map(function(d){
+        return '<li><span>' + h(domName[d]) + '</span><b>' + perDom[d][0] + '/' + perDom[d][1] + '</b></li>'; }).join("") + '</ul></div>' +
+      '<div class="muted">Tap a number to review that question.</div>' +
+      '<div class="nav">' + ids.map(function(id, i){ return '<button data-i="' + i + '" class="' + (ans[i] === byId[id].a ? 'r-ok' : 'r-bad') + (i === sel ? ' cur' : '') + '">' + (i + 1) + '</button>'; }).join("") + '</div>';
+    if(sel >= 0){
+      var q = byId[ids[sel]], perm = perms[sel];
+      html += '<div class="card">' + (q.img && SIGNS[q.img] ? '<div class="sign">' + SIGNS[q.img] + '</div>' : '') + '<div class="q">' + h(q.q) + '</div>' +
+        perm.map(function(k, i){ var c = k === q.a ? ' ok' : (k === ans[sel] ? ' bad' : ''); return '<div class="opt' + c + '"><b>' + L(i) + '</b><span>' + h(q.o[k]) + '</span></div>'; }).join("") +
+        (ans[sel] < 0 ? '<div class="muted">You did not answer this question.</div>' : '') +
+        '<div class="fb ' + (ans[sel] === q.a ? 'ok' : 'bad') + '">' + h(q.e) + '<div class="src">Source: ' + h(q.s) + '</div></div></div>';
+    }
+    html += '<div class="row"><button class="btn" id="home">Home</button><button class="btn primary" id="again">New exam</button></div>';
+    screen("Exam result", home, html);
+    Array.prototype.forEach.call($v.querySelectorAll(".nav button"), function(b){ b.onclick = function(){ render(+b.getAttribute("data-i")); }; });
+    document.getElementById("home").onclick = home;
+    document.getElementById("again").onclick = mockMenu;
+  }
+  render(-1);
+}
+
+/* ---------- progress & about ---------- */
+function progress(){
+  var rows = DOM.map(function(d){
+    var qs = QS.filter(function(q){ return q.d === d.code; }), n = 0, c = 0, m = 0;
+    qs.forEach(function(q){ var p = S.p[q.id]; if(p){ n += p.n; c += p.c; } if(mastered(q.id)) m++; });
+    return '<li><span>' + h(d.name) + '<br><span class="muted">' + (n ? pct(c, n) + '% of ' + n + ' answers correct' : 'not started') + '</span></span><b>' + m + '/' + qs.length + '</b></li>';
+  }).join("");
+  screen("Progress", home,
+    '<div class="card"><div class="muted">A question counts as mastered after three correct answers in a row.</div><ul class="list">' + rows + '</ul></div>' +
+    '<button class="btn" id="reset">Reset all progress</button>');
+  document.getElementById("reset").onclick = function(){ ask("Delete all progress and exam results on this phone?", "Delete", function(){ S = {p:{}, exams:[]}; save(); home(); }); };
+}
+function about(){
+  screen("About", home,
+    '<div class="card"><p><b>What this is.</b> ' + QS.length + ' multiple-choice practice questions for the Kenyan driving theory test, written from the NTSA Learner Driver Handbook (2016), the Traffic Act, the Traffic Rules and the Traffic Signs Rules. Every answer shows a short explanation and its source.</p>' +
+    '<p><b>About the real test.</b> NTSA does not publish a current question count. Test centres use a written or oral theory test and the Model Town Board. Ask your driving school which format your centre uses. NTSA guidelines set a pass mark of 80%.</p>' +
+    '<p><b>Check with your instructor.</b> Speed limits, fines and some details can change. If your instructor or the handbook says something different, follow them.</p>' +
+    '<p><b>Works offline.</b> Add this page to your Home Screen. Your progress is saved on this phone only.</p>' +
+    '<p class="muted">Independent practice app. Not made by or affiliated with NTSA. Road sign drawings are simplified.</p></div>');
+}
+
+home();
+if("serviceWorker" in navigator){ try{ navigator.serviceWorker.register("sw.js").catch(function(){}); }catch(e){} }
+})();
+</script>
+</body>
+</html>
